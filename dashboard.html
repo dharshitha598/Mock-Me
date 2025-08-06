@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MockMe Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f5f7fa, #c3cfe2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .container {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 1200px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-left img {
+      height: 50px;
+    }
+
+    .header-left h1 {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-info img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .user-info span {
+      font-weight: 500;
+      color: #2c3e50;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .logout-btn {
+      padding: 10px 16px;
+      background-color: #ef4444;
+      color: white;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background-color: #dc2626;
+    }
+
+    .search-bar {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #e0f2fe;
+      border-radius: 1rem;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .card:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .card img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 1rem;
+    }
+
+    .card span {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    @media (max-width: 500px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .user-controls {
+        flex-direction: column;
+        align-items: flex-end;
+        width: 100%;
+        margin-top: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <img src="icons/mockme.png" alt="Mock Me Logo" />
+        <h1>Mock Me</h1>
+      </div>
+      <div class="user-controls">
+        <div class="user-info">
+          <img src="icons/User.jpeg" alt="User" id="userImage" />
+          <span id="userName" onclick="goToPastPage()">Profile</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <input
+      type="text"
+      class="search-bar"
+      placeholder="Search languages or roles..."
+      oninput="filterTopics(this.value)"
+    />
+
+    <div class="grid" id="topicsGrid"></div>
+  </div>
+
+  <script>
+    const topics = [
+      "C", "C++", "Java", "Python", "JavaScript", "Frontend Developer", "Backend Developer",
+      "Full Stack Developer", "Data Scientist", "DevOps Engineer", "Android Developer",
+      "iOS Developer", "UIUX Designer", "Machine Learning", "Cybersecurity", "Cloud Engineer",
+      "AI Engineer", "Database Admin", "Blockchain", "Game Developer"
+    ];
+
+    const grid = document.getElementById("topicsGrid");
+
+    const formatIconName = (name) => {
+      return name.toLowerCase().replace(/\+\+/g, "pp").replace(/\s+/g, "");
+    };
+
+    const renderTopics = (filter = "") => {
+      grid.innerHTML = "";
+      topics
+        .filter(topic => topic.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(topic => {
+          const iconName = formatIconName(topic);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.onclick = () => window.location.href = `schedule.html?topic=${encodeURIComponent(topic)}`;
+          card.innerHTML = `
+            <img src="icons/${iconName}.png" alt="${topic}" />
+            <span>${topic}</span>
+          `;
+          grid.appendChild(card);
+        });
+    };
+
+    const filterTopics = (query) => renderTopics(query);
+
+    // Load user email from localStorage
+    const userEmail = localStorage.getItem("mockme_user_email");
+
+    // Load optional user name/pic
+    const user = JSON.parse(localStorage.getItem("mockme_user") || '{}');
+    if (user.name) document.getElementById("userName").innerText = user.name;
+    if (user.picture) document.getElementById("userImage").src = user.picture;
+
+    renderTopics();
+
+    function goToPastPage() {
+      window.location.href = "past.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("mockme_user_email");
+      localStorage.removeItem("mockme_user");
+      window.location.href = "home.html";
+    }
+  </script>
+</body>
+</html>

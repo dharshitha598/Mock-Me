@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interview History</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+    body { background: #f4f6f9; color: #333; }
+    header { background: #1e293b; color: white; padding: 20px; text-align: center; }
+    .container { max-width: 1000px; margin: auto; padding: 30px 20px; }
+    .search-bar { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 20px; font-size: 16px; }
+    .section-title { font-size: 22px; font-weight: bold; color: #111827; margin-top: 30px; }
+    .card-container { display: flex; flex-direction: column; gap: 20px; }
+    .card { padding: 14px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; transition: 0.3s ease-in-out; }
+    .attended { background: #e0f2fe; }
+    .upcoming { background: #b4d4f6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Interview History</h1>
+    <p>Track both past and upcoming interviews</p>    
+  </header>
+  <div class="container">
+    <div class="user-info">      
+      <span id="userBack" onclick="goToDashboardPage()"><b>< Back</b></span> <!-- Make Profile clickable -->
+    </div>
+    <br/><p></p>
+    <input type="text" class="search-bar" placeholder="Search by date..." oninput="filterInterviews(this.value)" />   
+    <h2 class="section-title">Past Interviews</h2>
+    <div class="card-container" id="pastInterviewList"></div>
+    <h2 class="section-title">Upcoming Interviews</h2>
+    <div class="card-container" id="upcomingInterviewList"></div>
+  </div>
+  <script>
+    async function fetchInterviews() {
+      // Get the email from localStorage
+      const userEmail = localStorage.getItem("mockme_user_email");
+
+      if (!userEmail) {
+        alert("No user signed in.");
+        window.location.href = "Signin.html";
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://localhost:5000/interviewsHistory?email=${encodeURIComponent(userEmail)}`);
+        const interviews = await response.json();
+  
+        console.log("Interviews from Server:", interviews);
+  
+        const now = new Date();
+        const pastContainer = document.getElementById("pastInterviewList");
+        const upcomingContainer = document.getElementById("upcomingInterviewList");
+        pastContainer.innerHTML = "";
+        upcomingContainer.innerHTML = "";
+  
+        interviews.pastInterviews.forEach(({ meeting_date, meeting_time }) => {
+          const card = document.createElement("div");
+          card.className = "card attended";
+          card.innerHTML = `<h3>${meeting_date} at ${meeting_time}</h3>`;
+          pastContainer.appendChild(card);
+        });
+  
+        interviews.upcomingInterviews.forEach(({ meeting_date, meeting_time }) => {
+          const card = document.createElement("div");
+          card.className = "card upcoming";
+          card.innerHTML = `<h3>${meeting_date} at ${meeting_time}</h3>`;
+          upcomingContainer.appendChild(card);
+        });
+  
+      } catch (err) {
+        console.error("Error fetching interviews:", err);
+      }
+    }
+  
+    function filterInterviews(query) {
+      const interviews = document.querySelectorAll(".card");
+      interviews.forEach(i => {
+        i.style.display = i.innerText.toLowerCase().includes(query.toLowerCase()) ? "flex" : "none";
+      });
+    }
+  
+    fetchInterviews();
+
+     // Function to redirect to past.html when profile is clicked
+     function goToDashboardPage() {
+           window.location.href = "dashboard.html";  // Redirect to dashbarod.html
+    }
+
+  </script>
+</body>
+</html>
